@@ -255,18 +255,14 @@ body {
 }
 
 .nav-tabs a.active {
-  color: #2563eb;
-  background: #eff6ff;
+  background: #2563eb;
+  color: white;
+  border-radius: 6px;
 }
 
-.nav-tabs a.active::after {
-  content: '';
-  position: absolute;
-  bottom: -1px;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: #2563eb;
+.nav-tabs a.active:hover {
+  background: #1d4ed8;
+  color: white;
 }
 
 .main-content {
@@ -306,12 +302,29 @@ body {
   padding: 1.25rem;
   border-radius: 10px;
   border: 1px solid #e2e8f0;
+  border-top: 3px solid #e2e8f0;
   transition: all 0.2s ease;
+}
+
+.stat-card.warning {
+  border-top-color: #f97316;
+}
+
+.stat-card.success {
+  border-top-color: #10b981;
+}
+
+.stat-card.danger {
+  border-top-color: #ef4444;
+}
+
+.stat-card.info {
+  border-top-color: #3b82f6;
 }
 
 .stat-card:hover {
   border-color: #cbd5e1;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 6px 16px rgba(0,0,0,.08);
 }
 
 .stat-label {
@@ -324,7 +337,7 @@ body {
 }
 
 .stat-value {
-  font-size: 2.25rem;
+  font-size: 2.75rem;
   font-weight: 700;
   color: #0f172a;
   letter-spacing: -0.025em;
@@ -348,10 +361,11 @@ body {
 
 .card {
   background: white;
-  border-radius: 10px;
+  border-radius: 12px;
   padding: 1.25rem;
   border: 1px solid #e2e8f0;
   margin-bottom: 1.25rem;
+  box-shadow: 0 1px 4px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
 }
 
 .card-header {
@@ -380,19 +394,20 @@ table {
 }
 
 thead {
-  background: #f8fafc;
+  background: #f1f5f9;
   border-top: 1px solid #e2e8f0;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 2px solid #e2e8f0;
 }
 
 th {
   text-align: left;
   padding: 0.5rem 0.75rem;
   font-weight: 600;
-  color: #475569;
+  color: #334155;
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  border-bottom: 2px solid #e2e8f0;
 }
 
 td {
@@ -412,8 +427,8 @@ tbody tr:hover {
 
 .badge {
   display: inline-block;
-  padding: 0.313rem 0.75rem;
-  border-radius: 6px;
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 600;
   text-transform: uppercase;
