@@ -6,6 +6,8 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    reports: 'Reports',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -309,6 +311,102 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Backlog
+  backlog: {
+    title: 'Backlog Management',
+    description: 'Track and resolve inventory shortages',
+    highPriority: 'High Priority',
+    mediumPriority: 'Medium Priority',
+    lowPriority: 'Low Priority',
+    totalItems: 'Total Backlog Items',
+    backlogItems: 'Backlog Items',
+    noItems: 'No backlog items — all orders can be fulfilled!'
+  },
+
+  // Modal labels
+  modal: {
+    productDetails: 'Product Details',
+    inventoryItemDetails: 'Inventory Item Details',
+    inventoryShortageDetails: 'Inventory Shortage Details',
+    costBreakdown: 'Cost Breakdown',
+    stockLevel: 'Stock Level',
+    vsReorderPoint: 'vs. reorder point',
+    unitsRemaining: 'Units Remaining',
+    currentStock: 'Current Stock',
+    units: 'units',
+    shortageAmount: 'Shortage Amount',
+    itemSku: 'Item SKU',
+    expectedDate: 'Expected Date',
+    prioritySuffix: 'Priority'
+  },
+
+  // Reports
+  reports: {
+    title: 'Performance Reports',
+    description: 'View quarterly performance metrics and monthly trends',
+    quarterlyPerformance: 'Quarterly Performance',
+    monthlyRevenueTrend: 'Monthly Revenue Trend',
+    monthOverMonth: 'Month-over-Month Analysis',
+    table: {
+      quarter: 'Quarter',
+      totalOrders: 'Total Orders',
+      totalRevenue: 'Total Revenue',
+      avgOrderValue: 'Avg Order Value',
+      fulfillmentRate: 'Fulfillment Rate',
+      month: 'Month',
+      orders: 'Orders',
+      revenue: 'Revenue',
+      change: 'Change',
+      growthRate: 'Growth Rate'
+    },
+    stats: {
+      totalRevenue: 'Total Revenue (YTD)',
+      avgMonthlyRevenue: 'Avg Monthly Revenue',
+      totalOrders: 'Total Orders (YTD)',
+      bestQuarter: 'Best Performing Quarter'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: 'Restocking Recommendations',
+    description: 'Purchase order recommendations based on stock levels and demand forecasts',
+    budgetLabel: 'Budget Ceiling ($)',
+    budgetPlaceholder: 'No limit',
+    windowLabel: 'Planning Window',
+    window30: '30 Days',
+    window60: '60 Days',
+    window90: '90 Days',
+    calculate: 'Calculate',
+    itemsToRestock: 'Items to Restock',
+    totalOrderCost: 'Total Order Cost',
+    withinBudget: 'Within Budget',
+    overBudget: 'Over Budget',
+    budgetRemaining: 'Budget Remaining',
+    itemsAtRisk: 'Critical Items',
+    noRecommendations: 'No restocking needed — all items have sufficient stock for the selected window.',
+    table: {
+      sku: 'SKU',
+      itemName: 'Item Name',
+      category: 'Category',
+      warehouse: 'Warehouse',
+      onHand: 'On Hand',
+      avgDailyDemand: 'Avg Daily Demand',
+      daysRemaining: 'Days Remaining',
+      orderQty: 'Order Qty',
+      unitCost: 'Unit Cost',
+      orderCost: 'Order Cost',
+      runningTotal: 'Running Total',
+      urgency: 'Urgency'
+    },
+    urgency: {
+      critical: 'Critical',
+      warning: 'Warning',
+      normal: 'Normal'
+    },
+    assumptions: 'Assumptions: 14-day lead time · 7-day safety stock · demand based on current 30-day figures'
   },
 
   // Common

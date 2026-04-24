@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian Components — Current-State Architecture</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f0f4f8;
+      color: #1e293b;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+      color: white;
+      padding: 2.5rem 3rem;
+    }
+    .header h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.02em; }
+    .header p  { margin-top: 0.4rem; opacity: 0.8; font-size: 0.95rem; }
+    .header .meta {
+      margin-top: 1.2rem;
+      display: flex;
+      gap: 2rem;
+      font-size: 0.82rem;
+      opacity: 0.75;
+    }
+
+    /* ── Layout ── */
+    .page { max-width: 1100px; margin: 0 auto; padding: 2.5rem 2rem; }
+
+    section { margin-bottom: 2.5rem; }
+
+    h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #1e3a5f;
+      border-left: 4px solid #2563eb;
+      padding-left: 0.75rem;
+      margin-bottom: 1.2rem;
+    }
+
+    /* ── Overview boxes ── */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .ov-card {
+      background: white;
+      border-radius: 10px;
+      padding: 1.2rem 1.4rem;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .ov-card .label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: #64748b;
+      margin-bottom: 0.35rem;
+    }
+    .ov-card .value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #1e3a5f;
+    }
+    .ov-card .sub { font-size: 0.8rem; color: #64748b; margin-top: .2rem; }
+
+    /* ── Architecture diagram ── */
+    .arch-diagram {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      padding: 2rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      overflow-x: auto;
+    }
+
+    svg.diagram { width: 100%; max-width: 900px; display: block; margin: 0 auto; }
+
+    /* ── Data flow ── */
+    .flow {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      flex-wrap: wrap;
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      padding: 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+    }
+    .flow-step {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 8px;
+      padding: .6rem 1rem;
+      font-size: .82rem;
+      font-weight: 600;
+      color: #1d4ed8;
+      white-space: nowrap;
+    }
+    .flow-arrow {
+      padding: 0 .4rem;
+      color: #94a3b8;
+      font-size: 1.1rem;
+    }
+
+    /* ── Tables ── */
+    .card {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+    }
+    .card-title {
+      padding: .9rem 1.25rem;
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: .85rem;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th {
+      text-align: left;
+      padding: .6rem 1rem;
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #475569;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    td {
+      padding: .55rem 1rem;
+      font-size: .85rem;
+      color: #334155;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: top;
+    }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .method {
+      display: inline-block;
+      padding: .15rem .5rem;
+      border-radius: 4px;
+      font-size: .72rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+    }
+    .get    { background: #d1fae5; color: #065f46; }
+    .post   { background: #dbeafe; color: #1e40af; }
+    .patch  { background: #fef3c7; color: #92400e; }
+    .delete { background: #fee2e2; color: #991b1b; }
+
+    code {
+      font-family: 'Courier New', monospace;
+      font-size: .82em;
+      background: #f1f5f9;
+      padding: .1rem .35rem;
+      border-radius: 4px;
+      color: #2563eb;
+    }
+
+    /* ── Badges ── */
+    .badge {
+      display: inline-block;
+      padding: .15rem .55rem;
+      border-radius: 999px;
+      font-size: .72rem;
+      font-weight: 600;
+    }
+    .badge-blue   { background: #dbeafe; color: #1e40af; }
+    .badge-green  { background: #d1fae5; color: #065f46; }
+    .badge-orange { background: #fed7aa; color: #92400e; }
+
+    /* ── Two col layout ── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+    /* ── Component tree ── */
+    .tree {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      padding: 1.5rem;
+      box-shadow: 0 1px 4px rgba(0,0,0,.06);
+      font-size: .85rem;
+    }
+    .tree ul { list-style: none; padding-left: 1.4rem; }
+    .tree > ul { padding-left: 0; }
+    .tree li { position: relative; padding: .15rem 0; }
+    .tree li::before {
+      content: '';
+      position: absolute;
+      left: -1rem;
+      top: .6rem;
+      width: .7rem;
+      height: 1px;
+      background: #cbd5e1;
+    }
+    .tree li::after {
+      content: '';
+      position: absolute;
+      left: -1rem;
+      top: 0;
+      width: 1px;
+      height: 100%;
+      background: #cbd5e1;
+    }
+    .tree > ul > li::after { display: none; }
+    .tree .node {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      padding: .2rem .6rem;
+      border-radius: 6px;
+    }
+    .node-app    { background: #eff6ff; color: #1e40af; font-weight: 700; }
+    .node-view   { background: #f0fdf4; color: #166534; }
+    .node-comp   { background: #fef9c3; color: #854d0e; }
+    .node-comp2  { background: #fdf4ff; color: #7e22ce; }
+    .node-util   { background: #f1f5f9; color: #475569; }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      font-size: .8rem;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Meridian Components — Current-State Architecture</h1>
+  <p>Inventory Management System — vendor handoff documentation</p>
+  <div class="meta">
+    <span>Prepared by: Engagement Delivery Team</span>
+    <span>Date: April 2026</span>
+    <span>Status: As-Built (previous vendor)</span>
+  </div>
+</div>
+
+<div class="page">
+
+  <!-- ── Overview KPIs ── -->
+  <div class="overview-grid">
+    <div class="ov-card">
+      <div class="label">Backend</div>
+      <div class="value">FastAPI</div>
+      <div class="sub">Python 3 · port 8001</div>
+    </div>
+    <div class="ov-card">
+      <div class="label">Frontend</div>
+      <div class="value">Vue 3</div>
+      <div class="sub">Vite · port 3000</div>
+    </div>
+    <div class="ov-card">
+      <div class="label">Data storage</div>
+      <div class="value">In-memory</div>
+      <div class="sub">7 JSON files · no persistence</div>
+    </div>
+    <div class="ov-card">
+      <div class="label">API endpoints</div>
+      <div class="value">19</div>
+      <div class="sub">RESTful · query-param filters</div>
+    </div>
+    <div class="ov-card">
+      <div class="label">Locales</div>
+      <div class="value">EN / JP</div>
+      <div class="sub">USD / JPY currency switching</div>
+    </div>
+    <div class="ov-card">
+      <div class="label">Test coverage</div>
+      <div class="value">87 tests</div>
+      <div class="sub">51 pytest · 36 Playwright E2E</div>
+    </div>
+  </div>
+
+  <!-- ── Architecture diagram ── -->
+  <section>
+    <h2>System Architecture</h2>
+    <div class="arch-diagram">
+      <svg class="diagram" viewBox="0 0 860 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#94a3b8"/>
+          </marker>
+          <marker id="arrb" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#2563eb"/>
+          </marker>
+        </defs>
+
+        <!-- Browser box -->
+        <rect x="10" y="30" width="200" height="360" rx="10" fill="#eff6ff" stroke="#bfdbfe" stroke-width="1.5"/>
+        <text x="110" y="56" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="700" fill="#1e40af">BROWSER</text>
+
+        <!-- Views -->
+        <rect x="24" y="68" width="172" height="28" rx="6" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+        <text x="110" y="87" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" fill="#1e40af">Dashboard</text>
+        <rect x="24" y="102" width="172" height="28" rx="6" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+        <text x="110" y="121" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" fill="#1e40af">Inventory</text>
+        <rect x="24" y="136" width="172" height="28" rx="6" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+        <text x="110" y="155" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" fill="#1e40af">Orders</text>
+        <rect x="24" y="170" width="172" height="28" rx="6" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+        <text x="110" y="189" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" fill="#1e40af">Reports</text>
+        <rect x="24" y="204" width="172" height="28" rx="6" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+        <text x="110" y="223" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" fill="#1e40af">Restocking</text>
+        <rect x="24" y="238" width="172" height="28" rx="6" fill="#dbeafe" stroke="#93c5fd" stroke-width="1"/>
+        <text x="110" y="257" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="11" fill="#1e40af">Spending · Demand</text>
+
+        <!-- Vue infra label -->
+        <text x="110" y="292" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#64748b">Vue Router · axios · Vite</text>
+        <text x="110" y="308" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#64748b">useFilters · useI18n · useAuth</text>
+        <text x="110" y="324" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#64748b">localStorage (locale)</text>
+
+        <!-- Arrow: browser → api -->
+        <line x1="212" y1="210" x2="308" y2="210" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)" stroke-dasharray="4 3"/>
+        <text x="260" y="203" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" fill="#94a3b8">HTTP/REST</text>
+        <line x1="308" y1="220" x2="212" y2="220" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrb)" stroke-dasharray="4 3"/>
+        <text x="260" y="234" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="9" fill="#2563eb">JSON</text>
+
+        <!-- FastAPI box -->
+        <rect x="310" y="30" width="240" height="360" rx="10" fill="#f0fdf4" stroke="#bbf7d0" stroke-width="1.5"/>
+        <text x="430" y="56" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="700" fill="#166534">FASTAPI  :8001</text>
+
+        <!-- Endpoint groups -->
+        <rect x="322" y="68" width="216" height="22" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+        <text x="430" y="83" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#166534">GET /api/inventory · /inventory/{id}</text>
+        <rect x="322" y="96" width="216" height="22" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+        <text x="430" y="111" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#166534">GET /api/orders · /orders/{id}</text>
+        <rect x="322" y="124" width="216" height="22" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+        <text x="430" y="139" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#166534">GET /api/dashboard/summary</text>
+        <rect x="322" y="152" width="216" height="22" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+        <text x="430" y="167" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#166534">GET /api/reports/quarterly · /monthly-trends</text>
+        <rect x="322" y="180" width="216" height="22" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+        <text x="430" y="195" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#166534">GET /api/restocking · /demand · /backlog</text>
+        <rect x="322" y="208" width="216" height="22" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+        <text x="430" y="223" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#166534">GET /api/spending/summary · /monthly · /categories</text>
+        <rect x="322" y="236" width="216" height="22" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+        <text x="430" y="251" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#166534">POST /api/tasks · PATCH/DELETE /tasks/{id}</text>
+        <rect x="322" y="264" width="216" height="22" rx="5" fill="#dcfce7" stroke="#86efac" stroke-width="1"/>
+        <text x="430" y="279" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#166534">POST /api/purchase-orders · GET /{backlog_id}</text>
+
+        <text x="430" y="316" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#64748b">Pydantic models · CORS * · uvicorn</text>
+        <text x="430" y="332" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#64748b">Filter params: warehouse · category · status · month</text>
+
+        <!-- Arrow: api → data -->
+        <line x1="552" y1="210" x2="618" y2="210" stroke="#94a3b8" stroke-width="1.5" marker-end="url(#arr)"/>
+
+        <!-- Data box -->
+        <rect x="620" y="30" width="230" height="360" rx="10" fill="#fef9c3" stroke="#fde68a" stroke-width="1.5"/>
+        <text x="735" y="56" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="12" font-weight="700" fill="#854d0e">DATA LAYER</text>
+
+        <!-- JSON files -->
+        <rect x="634" y="70" width="202" height="24" rx="5" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+        <text x="735" y="87" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#854d0e">📄 inventory.json</text>
+        <rect x="634" y="100" width="202" height="24" rx="5" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+        <text x="735" y="117" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#854d0e">📄 orders.json</text>
+        <rect x="634" y="130" width="202" height="24" rx="5" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+        <text x="735" y="147" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#854d0e">📄 demand_forecasts.json</text>
+        <rect x="634" y="160" width="202" height="24" rx="5" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+        <text x="735" y="177" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#854d0e">📄 backlog_items.json</text>
+        <rect x="634" y="190" width="202" height="24" rx="5" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+        <text x="735" y="207" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#854d0e">📄 spending.json</text>
+        <rect x="634" y="220" width="202" height="24" rx="5" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+        <text x="735" y="237" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#854d0e">📄 transactions.json</text>
+        <rect x="634" y="250" width="202" height="24" rx="5" fill="#fef3c7" stroke="#fcd34d" stroke-width="1"/>
+        <text x="735" y="267" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#854d0e">📄 purchase_orders.json</text>
+
+        <rect x="634" y="290" width="202" height="40" rx="5" fill="#fde68a" stroke="#fbbf24" stroke-width="1"/>
+        <text x="735" y="307" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" font-weight="700" fill="#92400e">⚠ In-memory only</text>
+        <text x="735" y="323" text-anchor="middle" font-family="Segoe UI,sans-serif" font-size="10" fill="#92400e">No persistence on restart</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- ── Data flow ── -->
+  <section>
+    <h2>Request / Response Flow</h2>
+    <div class="flow">
+      <div class="flow-step">User action in browser</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">FilterBar / component event</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">useFilters() composable</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">api.js (axios)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">FastAPI endpoint :8001</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Filter in-memory data</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">JSON response</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">Vue reactive state</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step">DOM update</div>
+    </div>
+  </section>
+
+  <!-- ── API Endpoints ── -->
+  <section>
+    <h2>API Endpoints</h2>
+
+    <div class="card">
+      <div class="card-title">Inventory</div>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Filters</th><th>Response</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/inventory</code></td>
+            <td>warehouse, category</td>
+            <td>List[InventoryItem]</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/inventory/{item_id}</code></td>
+            <td>—</td>
+            <td>InventoryItem · 404</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Orders</div>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Filters</th><th>Response</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/orders</code></td>
+            <td>warehouse, category, status, month</td>
+            <td>List[Order]</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/orders/{order_id}</code></td>
+            <td>—</td>
+            <td>Order · 404</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dashboard &amp; Reports</div>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Filters</th><th>Response</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/dashboard/summary</code></td>
+            <td>warehouse, category, status, month</td>
+            <td>{ total_inventory_value, low_stock_items, pending_orders, total_orders_value }</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/reports/quarterly</code></td>
+            <td>warehouse, category, status, month</td>
+            <td>List[QuarterlyReport]</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/reports/monthly-trends</code></td>
+            <td>warehouse, category, status, month</td>
+            <td>List[MonthlyTrend]</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Demand, Backlog &amp; Restocking</div>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Params</th><th>Response</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/demand</code></td>
+            <td>—</td>
+            <td>List[DemandForecast]</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/backlog</code></td>
+            <td>—</td>
+            <td>List[BacklogItem]</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/restocking</code></td>
+            <td>budget, window (30/60/90), warehouse, category</td>
+            <td>List[RestockingRecommendation] (urgency: critical / warning / normal, running_total, within_budget)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Spending &amp; Finance</div>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Params</th><th>Response</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/spending/summary</code></td>
+            <td>—</td>
+            <td>{ avg_order_value, total_spent, pending_po_value }</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/spending/monthly</code></td>
+            <td>—</td>
+            <td>List[MonthlySpend]</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/spending/categories</code></td>
+            <td>—</td>
+            <td>List[CategorySpend]</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/spending/transactions</code></td>
+            <td>—</td>
+            <td>List[Transaction]</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Tasks &amp; Purchase Orders</div>
+      <table>
+        <thead><tr><th>Method</th><th>Path</th><th>Body / Params</th><th>Response</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/tasks</code></td>
+            <td>—</td>
+            <td>List[Task]</td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/api/tasks</code></td>
+            <td>{ title, priority, due_date? }</td>
+            <td>Task</td>
+          </tr>
+          <tr>
+            <td><span class="method patch">PATCH</span></td>
+            <td><code>/api/tasks/{task_id}</code></td>
+            <td>—</td>
+            <td>Task (toggle status)</td>
+          </tr>
+          <tr>
+            <td><span class="method delete">DELETE</span></td>
+            <td><code>/api/tasks/{task_id}</code></td>
+            <td>—</td>
+            <td>{ message }</td>
+          </tr>
+          <tr>
+            <td><span class="method post">POST</span></td>
+            <td><code>/api/purchase-orders</code></td>
+            <td>{ backlog_item_id, supplier_name, quantity, unit_cost, expected_delivery_date }</td>
+            <td>PurchaseOrder</td>
+          </tr>
+          <tr>
+            <td><span class="method get">GET</span></td>
+            <td><code>/api/purchase-orders/{backlog_id}</code></td>
+            <td>—</td>
+            <td>PurchaseOrder · 404</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ── Frontend Component Tree ── -->
+  <section>
+    <h2>Frontend Component Structure</h2>
+    <div class="two-col">
+      <div class="tree">
+        <ul>
+          <li>
+            <span class="node node-app">App.vue</span>
+            <ul>
+              <li><span class="node node-comp">FilterBar.vue</span> — global filters (warehouse / category / status / period)</li>
+              <li><span class="node node-comp">LanguageSwitcher.vue</span> — EN / JP toggle</li>
+              <li><span class="node node-comp">ProfileMenu.vue</span> — user avatar &amp; menu</li>
+              <li><span class="node node-comp">ProfileDetailsModal.vue</span></li>
+              <li><span class="node node-comp">TasksModal.vue</span> — create / delete / toggle tasks</li>
+              <li>
+                <span class="node node-app">router-view</span>
+                <ul>
+                  <li><span class="node node-view">Dashboard.vue</span> <code>/</code></li>
+                  <li><span class="node node-view">Inventory.vue</span> <code>/inventory</code></li>
+                  <li><span class="node node-view">Orders.vue</span> <code>/orders</code></li>
+                  <li><span class="node node-view">Spending.vue</span> <code>/spending</code></li>
+                  <li><span class="node node-view">Demand.vue</span> <code>/demand</code></li>
+                  <li><span class="node node-view">Reports.vue</span> <code>/reports</code></li>
+                  <li><span class="node node-view">Restocking.vue</span> <code>/restocking</code></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:1rem">
+          <div class="card-title">Composables (shared logic)</div>
+          <table>
+            <thead><tr><th>Name</th><th>Responsibility</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>useFilters</code></td>
+                <td>Global filter state (warehouse, category, status, period). Shared across all views via module-level refs.</td>
+              </tr>
+              <tr>
+                <td><code>useI18n</code></td>
+                <td>Translation function <code>t(key)</code>, locale switching, currency mapping (EN→USD, JP→JPY), product/warehouse name translation.</td>
+              </tr>
+              <tr>
+                <td><code>useAuth</code></td>
+                <td>Mock current user, initials helper, mock task list.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Modals (detail views)</div>
+          <table>
+            <thead><tr><th>Component</th><th>Triggered from</th></tr></thead>
+            <tbody>
+              <tr><td><code>InventoryDetailModal</code></td><td>Inventory table row click</td></tr>
+              <tr><td><code>ProductDetailModal</code></td><td>Orders table row click</td></tr>
+              <tr><td><code>CostDetailModal</code></td><td>Transactions table row click</td></tr>
+              <tr><td><code>BacklogDetailModal</code></td><td>Backlog table row click</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Data models ── -->
+  <section>
+    <h2>Key Data Models</h2>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">InventoryItem</div>
+        <table>
+          <thead><tr><th>Field</th><th>Type</th></tr></thead>
+          <tbody>
+            <tr><td>id</td><td>string</td></tr>
+            <tr><td>sku</td><td>string</td></tr>
+            <tr><td>name</td><td>string</td></tr>
+            <tr><td>category</td><td>string</td></tr>
+            <tr><td>warehouse</td><td>San Francisco · London · Tokyo</td></tr>
+            <tr><td>quantity_on_hand</td><td>int</td></tr>
+            <tr><td>reorder_point</td><td>int</td></tr>
+            <tr><td>unit_cost</td><td>float</td></tr>
+            <tr><td>location</td><td>string (bin code)</td></tr>
+            <tr><td>last_updated</td><td>datetime</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <div class="card-title">RestockingRecommendation</div>
+        <table>
+          <thead><tr><th>Field</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td>urgency</td><td>critical / warning / normal</td></tr>
+            <tr><td>days_remaining</td><td>stock / avg_daily_demand</td></tr>
+            <tr><td>avg_daily_demand</td><td>derived from demand forecasts</td></tr>
+            <tr><td>order_quantity</td><td>units to order</td></tr>
+            <tr><td>order_cost</td><td>order_quantity × unit_cost</td></tr>
+            <tr><td>running_total</td><td>cumulative spend so far</td></tr>
+            <tr><td>within_budget</td><td>bool — false rows shown dimmed</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Tests ── -->
+  <section>
+    <h2>Test Coverage</h2>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Backend — pytest (51 tests)</div>
+        <table>
+          <thead><tr><th>Suite</th><th>Tests</th></tr></thead>
+          <tbody>
+            <tr><td>Dashboard endpoints</td><td>13</td></tr>
+            <tr><td>Orders endpoints</td><td>15</td></tr>
+            <tr><td>Inventory endpoints</td><td>10</td></tr>
+            <tr><td>Demand · Backlog · Spending</td><td>13</td></tr>
+          </tbody>
+        </table>
+        <div style="padding:.6rem 1rem; font-size:.8rem; color:#64748b;">
+          Runner: <code>cd tests &amp;&amp; uv run pytest -v</code><br>
+          Client: FastAPI TestClient (no server required)
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">E2E — Playwright (36 tests)</div>
+        <table>
+          <thead><tr><th>Spec</th><th>Tests</th></tr></thead>
+          <tbody>
+            <tr><td>navigation.spec.js</td><td>6</td></tr>
+            <tr><td>dashboard.spec.js</td><td>4</td></tr>
+            <tr><td>reports.spec.js (R1)</td><td>10</td></tr>
+            <tr><td>restocking.spec.js (R2)</td><td>11</td></tr>
+            <tr><td>inventory.spec.js</td><td>5</td></tr>
+          </tbody>
+        </table>
+        <div style="padding:.6rem 1rem; font-size:.8rem; color:#64748b;">
+          Runner: <code>cd tests/e2e &amp;&amp; npx playwright test</code><br>
+          Browser: Chromium · base URL: localhost:3000
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Known constraints ── -->
+  <section>
+    <h2>Known Constraints &amp; Risks</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th>Area</th><th>Finding</th><th>Severity</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Persistence</td>
+            <td>All data is in-memory. Restarting the server resets tasks and purchase orders to the initial JSON state.</td>
+            <td><span class="badge badge-orange">Medium</span></td>
+          </tr>
+          <tr>
+            <td>Authentication</td>
+            <td>No real auth — user is hard-coded mock. CORS allows all origins (<code>*</code>).</td>
+            <td><span class="badge badge-orange">Medium</span></td>
+          </tr>
+          <tr>
+            <td>Data currency</td>
+            <td>Mock data is dated September 2025. Filters referencing current date will not match.</td>
+            <td><span class="badge badge-blue">Low</span></td>
+          </tr>
+          <tr>
+            <td>Scalability</td>
+            <td>Single-process uvicorn with in-memory lists. Not suitable for concurrent production load.</td>
+            <td><span class="badge badge-orange">Medium</span></td>
+          </tr>
+          <tr>
+            <td>i18n completeness</td>
+            <td>Japanese locale has gaps — some UI strings fall back to English keys.</td>
+            <td><span class="badge badge-blue">Low</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<footer>Meridian Components — Architecture Documentation · Prepared April 2026 · Engagement Delivery Team</footer>
+
+</body>
+</html>

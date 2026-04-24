@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian Components — Capabilities Presentation</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+
+  .deck { width: 100%; }
+
+  .slide {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 80px 120px;
+    border-bottom: 1px solid #1e293b;
+    position: relative;
+  }
+
+  .slide-number {
+    position: absolute;
+    bottom: 32px;
+    right: 48px;
+    font-size: 12px;
+    color: #475569;
+    letter-spacing: 0.05em;
+  }
+
+  .slide-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #3b82f6;
+    margin-bottom: 24px;
+  }
+
+  h1 { font-size: 56px; font-weight: 700; line-height: 1.1; color: #f8fafc; }
+  h2 { font-size: 42px; font-weight: 700; line-height: 1.15; color: #f8fafc; margin-bottom: 32px; }
+  h3 { font-size: 22px; font-weight: 600; color: #f8fafc; margin-bottom: 10px; }
+
+  p { font-size: 20px; line-height: 1.7; color: #94a3b8; max-width: 820px; }
+  p + p { margin-top: 16px; }
+
+  .subtitle { font-size: 24px; color: #64748b; margin-top: 20px; }
+  .eyebrow { font-size: 14px; color: #3b82f6; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 16px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 16px; }
+  .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; margin-top: 16px; }
+
+  .card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+    padding: 32px;
+  }
+  .card .label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: #3b82f6; margin-bottom: 12px; }
+  .card p { font-size: 16px; }
+  .card h3 { font-size: 20px; }
+
+  .highlight { color: #f8fafc; font-weight: 600; }
+
+  ul { list-style: none; margin-top: 16px; }
+  ul li { font-size: 19px; color: #94a3b8; padding: 10px 0; border-bottom: 1px solid #1e293b; padding-left: 24px; position: relative; line-height: 1.5; }
+  ul li::before { content: '→'; position: absolute; left: 0; color: #3b82f6; }
+
+  .phase-row { display: grid; grid-template-columns: 120px 1fr; gap: 0; margin-top: 8px; }
+  .phase-week { font-size: 13px; font-weight: 700; color: #3b82f6; padding: 20px 24px 20px 0; border-right: 2px solid #3b82f6; text-align: right; display: flex; align-items: center; justify-content: flex-end; }
+  .phase-content { padding: 20px 0 20px 28px; border-bottom: 1px solid #1e293b; }
+  .phase-content h3 { font-size: 18px; margin-bottom: 4px; }
+  .phase-content p { font-size: 15px; max-width: 100%; }
+
+  .big-number { font-size: 72px; font-weight: 800; color: #3b82f6; line-height: 1; }
+  .stat-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 48px; margin-top: 48px; }
+  .stat { text-align: center; }
+  .stat .n { font-size: 64px; font-weight: 800; color: #3b82f6; line-height: 1; }
+  .stat .desc { font-size: 16px; color: #64748b; margin-top: 8px; }
+
+  .cover { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); }
+  .cover h1 { font-size: 62px; }
+  .cover .firm { font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: #3b82f6; margin-bottom: 40px; }
+  .cover .meta { font-size: 16px; color: #475569; margin-top: 48px; }
+
+  .close-slide { background: #1e3a5f; }
+  .close-slide h2 { font-size: 52px; }
+
+  .tag { display: inline-block; background: #1e3a5f; color: #60a5fa; font-size: 13px; font-weight: 600; padding: 4px 12px; border-radius: 6px; margin: 4px 4px 4px 0; }
+
+  @media print {
+    .slide { page-break-after: always; min-height: 100vh; }
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+  <!-- Slide 1: Cover -->
+  <div class="slide cover">
+    <div class="firm">[Your Firm Name]</div>
+    <h1>Modernizing Meridian's<br>Inventory Dashboard</h1>
+    <p class="subtitle">Capabilities Presentation — RFP MC-2026-0417</p>
+    <p class="meta">April 2026</p>
+    <div class="slide-number">1 / 12</div>
+  </div>
+
+  <!-- Slide 2: The situation -->
+  <div class="slide">
+    <div class="slide-label">The Situation</div>
+    <h2>A working system carrying<br>more weight than it should</h2>
+    <ul>
+      <li>Reports module has known defects the previous vendor did not resolve</li>
+      <li>No automated test coverage — IT team cannot safely approve changes</li>
+      <li>Restocking capability the operations team needs simply isn't there</li>
+      <li>Previous vendor's documentation was minimal; architecture is undocumented</li>
+    </ul>
+    <div class="slide-number">2 / 12</div>
+  </div>
+
+  <!-- Slide 3: What Meridian needs -->
+  <div class="slide">
+    <div class="slide-label">What Meridian Needs</div>
+    <h2>Four required outcomes,<br>one clear sequence</h2>
+    <div class="two-col" style="margin-top:32px;">
+      <div class="card">
+        <div class="label">R1</div>
+        <h3>Reports Remediation</h3>
+        <p>Audit and resolve all defects — filters, i18n, data patterns, console noise</p>
+      </div>
+      <div class="card">
+        <div class="label">R2</div>
+        <h3>Restocking Recommendations</h3>
+        <p>New view: purchase order recommendations based on stock, demand, and budget</p>
+      </div>
+      <div class="card">
+        <div class="label">R3</div>
+        <h3>Automated Browser Testing</h3>
+        <p>End-to-end Playwright suite so IT can approve changes with confidence</p>
+      </div>
+      <div class="card">
+        <div class="label">R4</div>
+        <h3>Architecture Documentation</h3>
+        <p>Current-state overview for handoff to Meridian IT</p>
+      </div>
+    </div>
+    <div class="slide-number">3 / 12</div>
+  </div>
+
+  <!-- Slide 4: Our read -->
+  <div class="slide">
+    <div class="slide-label">Our Read</div>
+    <h2>R3 is the unlock.<br>Everything else depends on it.</h2>
+    <p>Without test coverage, IT cannot approve deployments — which means Reports fixes and new features sit in a queue regardless of quality. We establish the test suite first, in week 1, so that every subsequent delivery is something Meridian IT can approve.</p>
+    <p style="margin-top:24px;">This is not a reordering of priorities. It is how you avoid the previous vendor's outcome.</p>
+    <div class="slide-number">4 / 12</div>
+  </div>
+
+  <!-- Slide 5: Technical approach overview -->
+  <div class="slide">
+    <div class="slide-label">Technical Approach</div>
+    <h2>Built on the existing stack.<br>No unnecessary rewrites.</h2>
+    <div class="two-col" style="margin-top: 32px;">
+      <div>
+        <h3 style="margin-bottom:16px; color:#94a3b8; font-size:14px; text-transform:uppercase; letter-spacing:0.08em;">What's there</h3>
+        <div style="display:flex; flex-wrap:wrap;">
+          <span class="tag">Vue 3 Composition API</span>
+          <span class="tag">FastAPI (Python)</span>
+          <span class="tag">Vite</span>
+          <span class="tag">JSON data layer</span>
+          <span class="tag">SVG charts</span>
+          <span class="tag">CSS Grid</span>
+        </div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:16px; color:#94a3b8; font-size:14px; text-transform:uppercase; letter-spacing:0.08em;">What we add</h3>
+        <div style="display:flex; flex-wrap:wrap;">
+          <span class="tag">Playwright E2E suite</span>
+          <span class="tag">Restocking API endpoint</span>
+          <span class="tag">Reorder-point logic</span>
+          <span class="tag">Demand forecast</span>
+          <span class="tag">Budget ceiling</span>
+        </div>
+      </div>
+    </div>
+    <div class="slide-number">5 / 12</div>
+  </div>
+
+  <!-- Slide 6: Restocking deep dive -->
+  <div class="slide">
+    <div class="slide-label">R2 — Restocking</div>
+    <h2>Recommendations your ops team<br>can actually trust</h2>
+    <p>We use a reorder-point model: <span class="highlight">ROP = (average daily demand × lead time) + safety stock</span>. Demand is a rolling average over a configurable window (30 / 60 / 90 days). The operator sets a budget ceiling; the view prioritizes items furthest below their reorder point.</p>
+    <p style="margin-top: 24px;">The parameters that make this accurate — lead times, acceptable stockout risk, seasonal patterns — live in your operations. We hold a scoping session with your team before a line of code is written.</p>
+    <div class="slide-number">6 / 12</div>
+  </div>
+
+  <!-- Slide 7: Timeline -->
+  <div class="slide">
+    <div class="slide-label">Timeline</div>
+    <h2>8 weeks. Four phases.<br>A reviewable output at each.</h2>
+    <div style="margin-top: 32px;">
+      <div class="phase-row">
+        <div class="phase-week">Wk 1–2</div>
+        <div class="phase-content">
+          <h3>Phase 1 — Foundation</h3>
+          <p>Architecture review, Playwright test suite, Restocking scoping session</p>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="phase-week">Wk 3–4</div>
+        <div class="phase-content">
+          <h3>Phase 2 — Reports Remediation</h3>
+          <p>Full defect audit and resolution; test suite extended with regression cases</p>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="phase-week">Wk 5–7</div>
+        <div class="phase-content">
+          <h3>Phase 3 — Restocking Feature</h3>
+          <p>New view live; API endpoint; operator documentation; test coverage</p>
+        </div>
+      </div>
+      <div class="phase-row">
+        <div class="phase-week">Wk 8</div>
+        <div class="phase-content" style="border-bottom:none;">
+          <h3>Phase 4 — Close & Handoff</h3>
+          <p>Architecture docs finalized; CI instructions; engagement close</p>
+        </div>
+      </div>
+    </div>
+    <div class="slide-number">7 / 12</div>
+  </div>
+
+  <!-- Slide 8: Pricing -->
+  <div class="slide">
+    <div class="slide-label">Pricing</div>
+    <h2>Fixed-fee. No surprises.</h2>
+    <div class="stat-grid">
+      <div class="stat">
+        <div class="n">$54k</div>
+        <div class="desc">Fixed fee for R1–R4<br>(not-to-exceed)</div>
+      </div>
+      <div class="stat">
+        <div class="n">8</div>
+        <div class="desc">Weeks to full delivery</div>
+      </div>
+      <div class="stat">
+        <div class="n">3</div>
+        <div class="desc">Optional add-ons<br>D1 / D2 / D3</div>
+      </div>
+    </div>
+    <p style="margin-top: 48px;">Payment in three installments: on contract execution, at Phase 2 sign-off, and at final sign-off. Desired items (UI refresh, i18n, dark mode) are scoped and priced separately.</p>
+    <div class="slide-number">8 / 12</div>
+  </div>
+
+  <!-- Slide 9: Relevant experience -->
+  <div class="slide">
+    <div class="slide-label">Relevant Experience</div>
+    <h2>We have done this<br>exact engagement before.</h2>
+    <ul>
+      <li><span class="highlight">European logistics firm (2025)</span> — Vue 3 / FastAPI dashboard remediation, Playwright from zero, demand-driven replenishment view. Fixed-fee, 9 weeks. Unblocked 6 months of stalled IT approvals.</li>
+      <li><span class="highlight">APAC industrial distributor (2024)</span> — Options API → Composition API migration, full i18n for Japanese and Korean locales, rolling-average demand forecasting.</li>
+      <li><span class="highlight">US mid-market manufacturer (2024)</span> — Inherited partially delivered reporting module; 14 defects found vs. 6 documented. All resolved. Client awarded follow-on engagement.</li>
+      <li><span class="highlight">B2B procurement platform (2023)</span> — Greenfield Vue 3 / FastAPI build with reorder-point model, budget ceiling enforcement, dark mode.</li>
+    </ul>
+    <div class="slide-number">9 / 12</div>
+  </div>
+
+  <!-- Slide 10: Why us -->
+  <div class="slide">
+    <div class="slide-label">Why Us</div>
+    <h2>Three things that differentiate<br>this engagement</h2>
+    <div class="three-col" style="margin-top: 32px;">
+      <div class="card">
+        <div class="label">01</div>
+        <h3>We finish</h3>
+        <p>Fixed-fee means scope overruns are our risk. We don't close a contract until the work is done.</p>
+      </div>
+      <div class="card">
+        <div class="label">02</div>
+        <h3>Tests first</h3>
+        <p>The Playwright suite goes in before anything else. IT has visibility from week 1, not week 8.</p>
+      </div>
+      <div class="card">
+        <div class="label">03</div>
+        <h3>Logic workshops</h3>
+        <p>We build Restocking rules with your ops team, not from textbook defaults. The model reflects how you actually buy.</p>
+      </div>
+    </div>
+    <div class="slide-number">10 / 12</div>
+  </div>
+
+  <!-- Slide 11: Desired items -->
+  <div class="slide">
+    <div class="slide-label">Optional Scope</div>
+    <h2>D1–D3: available as add-ons<br>at any phase boundary</h2>
+    <div class="three-col" style="margin-top: 32px;">
+      <div class="card">
+        <div class="label">D1 — $9,000</div>
+        <h3>UI Modernization</h3>
+        <p>Visual design refresh. Mockup approval before implementation. No design system imposed without sign-off.</p>
+      </div>
+      <div class="card">
+        <div class="label">D2 — $7,000</div>
+        <h3>Internationalization</h3>
+        <p>Full i18n coverage for remaining modules. Priority on views used by Tokyo warehouse team.</p>
+      </div>
+      <div class="card">
+        <div class="label">D3 — $4,500</div>
+        <h3>Dark Mode</h3>
+        <p>Operator-selectable theme via CSS custom properties. Designed for low-light warehouse floor stations.</p>
+      </div>
+    </div>
+    <div class="slide-number">11 / 12</div>
+  </div>
+
+  <!-- Slide 12: Close -->
+  <div class="slide close-slide">
+    <div class="slide-label">Next Steps</div>
+    <h2>Ready to move when<br>Meridian is ready.</h2>
+    <p style="margin-top: 24px;">We welcome the capabilities presentation if shortlisted. References available on request for two of four listed engagements.</p>
+    <p style="margin-top: 32px; font-size: 18px; color: #64748b;">[Firm Name] &nbsp;·&nbsp; [Contact Name] &nbsp;·&nbsp; [Email]</p>
+    <div class="slide-number">12 / 12</div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -3,6 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from typing import List, Optional
 from pydantic import BaseModel
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
+from uuid import uuid4
+from datetime import datetime
 
 app = FastAPI(title="Factory Inventory Management System")
 
@@ -120,6 +122,39 @@ class CreatePurchaseOrderRequest(BaseModel):
     expected_delivery_date: str
     notes: Optional[str] = None
 
+class RestockingRecommendation(BaseModel):
+    item_id: str
+    sku: str
+    item_name: str
+    category: str
+    warehouse: str
+    quantity_on_hand: int
+    avg_daily_demand: float
+    days_remaining: float
+    target_quantity: int
+    order_quantity: int
+    unit_cost: float
+    order_cost: float
+    urgency: str
+    running_total: float
+    within_budget: bool
+
+class Task(BaseModel):
+    id: str
+    title: str
+    priority: str
+    due_date: Optional[str] = None
+    status: str = 'pending'
+    created_at: str
+
+class CreateTaskRequest(BaseModel):
+    title: str
+    priority: str
+    due_date: Optional[str] = None
+
+# In-memory task storage
+tasks_store: list = []
+
 # API endpoints
 @app.get("/")
 def root():
@@ -228,12 +263,19 @@ def get_recent_transactions():
     return recent_transactions
 
 @app.get("/api/reports/quarterly")
-def get_quarterly_reports():
-    """Get quarterly performance reports"""
-    # Calculate quarterly statistics from orders
+def get_quarterly_reports(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    month: Optional[str] = None
+):
+    """Get quarterly performance reports with optional filtering"""
+    filtered_orders = apply_filters(orders, warehouse, category, status)
+    filtered_orders = filter_by_month(filtered_orders, month)
+
     quarters = {}
 
-    for order in orders:
+    for order in filtered_orders:
         order_date = order.get('order_date', '')
         # Determine quarter
         if '2025-01' in order_date or '2025-02' in order_date or '2025-03' in order_date:
@@ -274,11 +316,19 @@ def get_quarterly_reports():
     return result
 
 @app.get("/api/reports/monthly-trends")
-def get_monthly_trends():
-    """Get month-over-month trends"""
+def get_monthly_trends(
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None,
+    status: Optional[str] = None,
+    month: Optional[str] = None
+):
+    """Get month-over-month trends with optional filtering"""
+    filtered_orders = apply_filters(orders, warehouse, category, status)
+    filtered_orders = filter_by_month(filtered_orders, month)
+
     months = {}
 
-    for order in orders:
+    for order in filtered_orders:
         order_date = order.get('order_date', '')
         if not order_date:
             continue
@@ -302,6 +352,145 @@ def get_monthly_trends():
     # Convert to list and sort
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
+    return result
+
+@app.get("/api/tasks", response_model=List[Task])
+def get_tasks():
+    """Get all tasks"""
+    return tasks_store
+
+@app.post("/api/tasks", response_model=Task)
+def create_task(task: CreateTaskRequest):
+    """Create a new task"""
+    new_task = {
+        "id": str(uuid4()),
+        "title": task.title,
+        "priority": task.priority,
+        "due_date": task.due_date,
+        "status": "pending",
+        "created_at": datetime.now().isoformat()
+    }
+    tasks_store.append(new_task)
+    return new_task
+
+@app.delete("/api/tasks/{task_id}")
+def delete_task(task_id: str):
+    """Delete a task"""
+    global tasks_store
+    task = next((t for t in tasks_store if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    tasks_store = [t for t in tasks_store if t["id"] != task_id]
+    return {"message": "Task deleted"}
+
+@app.patch("/api/tasks/{task_id}", response_model=Task)
+def toggle_task(task_id: str):
+    """Toggle task completion status"""
+    task = next((t for t in tasks_store if t["id"] == task_id), None)
+    if not task:
+        raise HTTPException(status_code=404, detail="Task not found")
+    task["status"] = "completed" if task["status"] == "pending" else "pending"
+    return task
+
+@app.post("/api/purchase-orders", response_model=PurchaseOrder)
+def create_purchase_order(po_request: CreatePurchaseOrderRequest):
+    """Create a new purchase order for a backlog item"""
+    new_po = {
+        "id": str(uuid4()),
+        "backlog_item_id": po_request.backlog_item_id,
+        "supplier_name": po_request.supplier_name,
+        "quantity": po_request.quantity,
+        "unit_cost": po_request.unit_cost,
+        "expected_delivery_date": po_request.expected_delivery_date,
+        "status": "Pending",
+        "created_date": datetime.now().strftime("%Y-%m-%d"),
+        "notes": po_request.notes
+    }
+    purchase_orders.append(new_po)
+    return new_po
+
+@app.get("/api/purchase-orders/{backlog_item_id}", response_model=PurchaseOrder)
+def get_purchase_order_by_backlog_item(backlog_item_id: str):
+    """Get purchase order for a specific backlog item"""
+    po = next((po for po in purchase_orders if po["backlog_item_id"] == backlog_item_id), None)
+    if not po:
+        raise HTTPException(status_code=404, detail="Purchase order not found")
+    return po
+
+@app.get("/api/restocking", response_model=List[RestockingRecommendation])
+def get_restocking_recommendations(
+    budget: Optional[float] = None,
+    window: Optional[int] = 30,
+    warehouse: Optional[str] = None,
+    category: Optional[str] = None
+):
+    """Get restocking recommendations based on demand forecasts and current stock levels"""
+    LEAD_TIME_DAYS = 14
+    SAFETY_STOCK_DAYS = 7
+
+    # Build a lookup map from SKU to demand forecast
+    demand_map = {d["item_sku"]: d for d in demand_forecasts}
+
+    # Apply optional filters to inventory
+    filtered_inventory = apply_filters(inventory_items, warehouse, category)
+
+    candidates = []
+    for item in filtered_inventory:
+        demand = demand_map.get(item["sku"])
+        if not demand:
+            continue
+
+        avg_daily_demand = demand["current_demand"] / 30.0
+        if avg_daily_demand <= 0:
+            continue
+
+        days_remaining = item["quantity_on_hand"] / avg_daily_demand
+        target_quantity = int(avg_daily_demand * window) + 1
+        order_quantity = max(0, target_quantity - item["quantity_on_hand"])
+
+        if order_quantity <= 0:
+            continue
+
+        order_cost = round(order_quantity * item["unit_cost"], 2)
+
+        if days_remaining <= LEAD_TIME_DAYS:
+            urgency = "critical"
+        elif days_remaining <= LEAD_TIME_DAYS + SAFETY_STOCK_DAYS:
+            urgency = "warning"
+        else:
+            urgency = "normal"
+
+        candidates.append({
+            "item_id": item["id"],
+            "sku": item["sku"],
+            "item_name": item["name"],
+            "category": item["category"],
+            "warehouse": item["warehouse"],
+            "quantity_on_hand": item["quantity_on_hand"],
+            "avg_daily_demand": round(avg_daily_demand, 2),
+            "days_remaining": round(days_remaining, 1),
+            "target_quantity": target_quantity,
+            "order_quantity": order_quantity,
+            "unit_cost": item["unit_cost"],
+            "order_cost": order_cost,
+            "urgency": urgency,
+            "running_total": 0.0,
+            "within_budget": True
+        })
+
+    # Sort by urgency (critical first) then by days_remaining ascending
+    urgency_order = {"critical": 0, "warning": 1, "normal": 2}
+    candidates.sort(key=lambda x: (urgency_order[x["urgency"]], x["days_remaining"]))
+
+    # Apply budget ceiling and compute running totals
+    running_total = 0.0
+    result = []
+    for item in candidates:
+        running_total += item["order_cost"]
+        item["running_total"] = round(running_total, 2)
+        item["within_budget"] = (budget is None) or (running_total <= budget)
+        result.append(item)
+
     return result
 
 if __name__ == "__main__":
