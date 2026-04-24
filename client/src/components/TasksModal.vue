@@ -177,15 +177,13 @@ export default {
       const diffTime = dueDate - today
       const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24))
 
-      const isJapanese = currentLocale.value === 'ja'
+      if (diffDays === 0) return t('tasks.relativeDate.today')
+      if (diffDays === 1) return t('tasks.relativeDate.tomorrow')
+      if (diffDays === -1) return t('tasks.relativeDate.yesterday')
+      if (diffDays < 0) return t('tasks.relativeDate.daysAgo', { days: Math.abs(diffDays) })
+      if (diffDays < 7) return t('tasks.relativeDate.inDays', { days: diffDays })
 
-      if (diffDays === 0) return isJapanese ? '今日' : 'today'
-      if (diffDays === 1) return isJapanese ? '明日' : 'tomorrow'
-      if (diffDays === -1) return isJapanese ? '昨日' : 'yesterday'
-      if (diffDays < 0) return isJapanese ? `${Math.abs(diffDays)}日前` : `${Math.abs(diffDays)} days ago`
-      if (diffDays < 7) return isJapanese ? `${diffDays}日後` : `in ${diffDays} days`
-
-      const locale = isJapanese ? 'ja-JP' : 'en-US'
+      const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
       return date.toLocaleDateString(locale, {
         month: 'short',
         day: 'numeric',
@@ -210,14 +208,12 @@ export default {
     }
 
     const getStatusText = (dueDate, status) => {
-      const isJapanese = currentLocale.value === 'ja'
-
-      if (status === 'completed') return isJapanese ? '完了' : 'Completed'
+      if (status === 'completed') return t('tasks.status.completed')
 
       const statusClass = getStatusClass(dueDate, status)
-      if (statusClass === 'overdue') return isJapanese ? '期限超過' : 'Overdue'
-      if (statusClass === 'urgent') return isJapanese ? 'もうすぐ期限' : 'Due Soon'
-      return isJapanese ? '予定' : 'Upcoming'
+      if (statusClass === 'overdue') return t('tasks.status.overdue')
+      if (statusClass === 'urgent') return t('tasks.status.dueSoon')
+      return t('tasks.status.upcoming')
     }
 
     const translatePriority = (priority) => {

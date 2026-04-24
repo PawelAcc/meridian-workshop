@@ -303,7 +303,20 @@ export default {
     priority: 'Priority',
     dueDate: 'Due Date',
     addTask: 'Add Task',
-    noTasks: 'No tasks yet. Add your first task above!'
+    noTasks: 'No tasks yet. Add your first task above!',
+    status: {
+      completed: 'Completed',
+      overdue: 'Overdue',
+      dueSoon: 'Due Soon',
+      upcoming: 'Upcoming'
+    },
+    relativeDate: {
+      today: 'today',
+      tomorrow: 'tomorrow',
+      yesterday: 'yesterday',
+      daysAgo: '{days} days ago',
+      inDays: 'in {days} days'
+    }
   },
 
   // Language
@@ -311,6 +324,13 @@ export default {
     english: 'English',
     japanese: 'Japanese',
     selectLanguage: 'Select Language'
+  },
+
+  // Dashboard actions
+  actions: {
+    createPO: 'Create PO',
+    viewPO: 'View PO',
+    actions: 'Actions'
   },
 
   // Backlog

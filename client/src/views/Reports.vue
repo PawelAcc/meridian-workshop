@@ -189,8 +189,8 @@ export default {
     const formatMonth = (monthStr) => {
       if (!monthStr) return ''
       const [year, month] = monthStr.split('-')
-      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-      return monthNames[parseInt(month) - 1] + ' ' + year
+      const monthKeys = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+      return t('months.' + monthKeys[parseInt(month) - 1]) + ' ' + year
     }
 
     const getBarHeight = (revenue) => {

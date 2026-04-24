@@ -303,7 +303,20 @@ export default {
     priority: '優先度',
     dueDate: '期限',
     addTask: 'タスクを追加',
-    noTasks: 'タスクがありません。上記からタスクを追加してください！'
+    noTasks: 'タスクがありません。上記からタスクを追加してください！',
+    status: {
+      completed: '完了',
+      overdue: '期限超過',
+      dueSoon: 'もうすぐ期限',
+      upcoming: '予定'
+    },
+    relativeDate: {
+      today: '今日',
+      tomorrow: '明日',
+      yesterday: '昨日',
+      daysAgo: '{days}日前',
+      inDays: '{days}日後'
+    }
   },
 
   // Language
@@ -311,6 +324,13 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // Dashboard actions
+  actions: {
+    createPO: '発注書を作成',
+    viewPO: '発注書を表示',
+    actions: '操作'
   },
 
   // Backlog

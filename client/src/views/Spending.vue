@@ -185,7 +185,7 @@ export default {
     CostDetailModal
   },
   setup() {
-    const { t, currentCurrency } = useI18n()
+    const { t, currentCurrency, currentLocale } = useI18n()
     const loading = ref(true)
     const error = ref(null)
     const allMonthlySpending = ref([])
@@ -389,7 +389,8 @@ export default {
     }
 
     const formatDate = (dateString) => {
-      return new Date(dateString).toLocaleDateString('en-US', {
+      const locale = currentLocale.value === 'ja' ? 'ja-JP' : 'en-US'
+      return new Date(dateString).toLocaleDateString(locale, {
         month: 'short',
         day: 'numeric'
       })

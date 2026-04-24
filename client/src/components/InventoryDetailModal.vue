@@ -26,7 +26,7 @@
                 <div class="item-sku">SKU: {{ inventoryItem.sku }}</div>
               </div>
               <span class="stock-badge" :class="getStockStatusClass()">
-                {{ getStockStatus() }}
+                {{ getStockStatusLabel() }}
               </span>
             </div>
 
@@ -62,7 +62,7 @@
                 <div class="info-label">{{ t('modal.unitsRemaining') }}</div>
                 <div class="info-value">
                   <span :style="{ color: inventoryItem.quantity_on_hand <= inventoryItem.reorder_point ? '#ef4444' : '#10b981' }">
-                    {{ inventoryItem.quantity_on_hand - inventoryItem.reorder_point }} units
+                    {{ inventoryItem.quantity_on_hand - inventoryItem.reorder_point }} {{ t('modal.units') }}
                   </span>
                 </div>
               </div>
@@ -150,6 +150,15 @@ const getStockStatus = () => {
   } else {
     return 'In Stock'
   }
+}
+
+const getStockStatusLabel = () => {
+  const statusMap = {
+    'Low Stock': t('status.lowStock'),
+    'Adequate': t('status.adequate'),
+    'In Stock': t('status.inStock')
+  }
+  return statusMap[getStockStatus()] || t('common.noData')
 }
 
 const getStockStatusClass = () => {
