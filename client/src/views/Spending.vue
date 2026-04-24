@@ -48,9 +48,9 @@
           <div class="bar-chart">
             <div class="y-axis">
               <span>{{ currencySymbol }}{{ maxRevenueValue }}K</span>
-              <span>{{ currencySymbol }}{{ Math.round(maxRevenueValue * 0.75) }}K</span>
-              <span>{{ currencySymbol }}{{ Math.round(maxRevenueValue * 0.5) }}K</span>
-              <span>{{ currencySymbol }}{{ Math.round(maxRevenueValue * 0.25) }}K</span>
+              <span>{{ currencySymbol }}{{ roundK(maxRevenueValue * 0.75) }}K</span>
+              <span>{{ currencySymbol }}{{ roundK(maxRevenueValue * 0.5) }}K</span>
+              <span>{{ currencySymbol }}{{ roundK(maxRevenueValue * 0.25) }}K</span>
               <span>{{ currencySymbol }}0</span>
             </div>
             <div class="chart-area">
@@ -370,11 +370,6 @@ export default {
       }
     }
 
-    // Watch for period filter changes
-    watch([selectedPeriod], () => {
-      // Data will automatically update via computed properties
-    })
-
     const formatCurrency = (value) => {
       return formatCurrencyUtil(value, currentCurrency.value)
     }
@@ -447,9 +442,8 @@ export default {
       return spendingCategoryMap[category] || productCategoryMap[category] || category
     }
 
-    const handleTransactionClick = (transaction) => {
-      console.log('Transaction clicked:', transaction)
-      alert(`Transaction Details:\n\nID: ${transaction.id}\nDescription: ${transaction.description}\nVendor: ${transaction.vendor}\nDate: ${formatDateShort(transaction.date)}\nAmount: $${transaction.amount.toLocaleString()}`)
+    const handleTransactionClick = (_transaction) => {
+      // Transaction detail modal not yet implemented
     }
 
     const showCostDetail = (monthData) => {
@@ -485,7 +479,7 @@ export default {
       showCostModal,
       selectedCostData,
       showCostDetail,
-      Math
+      roundK: (v) => Math.round(v)
     }
   }
 }

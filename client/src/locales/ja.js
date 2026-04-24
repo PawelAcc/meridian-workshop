@@ -6,6 +6,8 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    reports: 'レポート',
+    restocking: '補充推奨',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -309,6 +311,102 @@ export default {
     english: 'English',
     japanese: '日本語',
     selectLanguage: '言語を選択'
+  },
+
+  // Backlog
+  backlog: {
+    title: 'バックログ管理',
+    description: '在庫不足の追跡と解決',
+    highPriority: '高優先度',
+    mediumPriority: '中優先度',
+    lowPriority: '低優先度',
+    totalItems: 'バックログ総品目数',
+    backlogItems: 'バックログ品目',
+    noItems: '✓ バックログ品目なし - すべての注文を履行できます！'
+  },
+
+  // Modal labels
+  modal: {
+    productDetails: '製品詳細',
+    inventoryItemDetails: '在庫品目詳細',
+    inventoryShortageDetails: '在庫不足詳細',
+    costBreakdown: 'コスト内訳',
+    stockLevel: '在庫レベル',
+    vsReorderPoint: '再注文点比',
+    unitsRemaining: '残余数量',
+    currentStock: '現在の在庫',
+    units: '単位',
+    shortageAmount: '不足量',
+    itemSku: '品目SKU',
+    expectedDate: '予定日',
+    prioritySuffix: '優先度'
+  },
+
+  // Reports
+  reports: {
+    title: 'パフォーマンスレポート',
+    description: '四半期パフォーマンス指標と月次トレンドを表示',
+    quarterlyPerformance: '四半期パフォーマンス',
+    monthlyRevenueTrend: '月次収益トレンド',
+    monthOverMonth: '前月比分析',
+    table: {
+      quarter: '四半期',
+      totalOrders: '総注文数',
+      totalRevenue: '総収益',
+      avgOrderValue: '平均注文額',
+      fulfillmentRate: '履行率',
+      month: '月',
+      orders: '注文',
+      revenue: '収益',
+      change: '変化',
+      growthRate: '成長率'
+    },
+    stats: {
+      totalRevenue: '総収益（年初来）',
+      avgMonthlyRevenue: '平均月次収益',
+      totalOrders: '総注文数（年初来）',
+      bestQuarter: '最優秀四半期'
+    }
+  },
+
+  // Restocking
+  restocking: {
+    title: '補充推奨',
+    description: '在庫水準と需要予測に基づく発注推奨',
+    budgetLabel: '予算上限（円）',
+    budgetPlaceholder: '上限なし',
+    windowLabel: '計画期間',
+    window30: '30日間',
+    window60: '60日間',
+    window90: '90日間',
+    calculate: '計算',
+    itemsToRestock: '補充品目数',
+    totalOrderCost: '総発注コスト',
+    withinBudget: '予算内',
+    overBudget: '予算超過',
+    budgetRemaining: '残余予算',
+    itemsAtRisk: '緊急品目',
+    noRecommendations: '補充不要 — 選択期間中の全品目の在庫は充分です。',
+    table: {
+      sku: 'SKU',
+      itemName: '品目名',
+      category: 'カテゴリ',
+      warehouse: '倉庫',
+      onHand: '手持在庫',
+      avgDailyDemand: '平均日次需要',
+      daysRemaining: '残余日数',
+      orderQty: '発注数量',
+      unitCost: '単価',
+      orderCost: '発注コスト',
+      runningTotal: '累計',
+      urgency: '緊急度'
+    },
+    urgency: {
+      critical: '緊急',
+      warning: '注意',
+      normal: '通常'
+    },
+    assumptions: '前提：リードタイム14日・安全在庫7日・需要は直近30日実績に基づく'
   },
 
   // Common
